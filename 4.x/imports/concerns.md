@@ -17,7 +17,7 @@ pageClass: no-toc
 |`Maatwebsite\Excel\Concerns\WithMappedCells`| Define a custom cell mapping. | [Mapped Cells](/4.x/imports/mapped-cells.html) |
 |`Maatwebsite\Excel\Concerns\WithMapping`| Map the row before being called in ToModel/ToCollection. | |
 |`Maatwebsite\Excel\Concerns\WithMultipleSheets`| Enable multi-sheet support. Each sheet can have its own concerns (except this one). | [Multiple Sheets](/4.x/imports/multiple-sheets.html) |
-|`Maatwebsite\Excel\Concerns\WithCalculatedFormulas`| Calculates the formulas when importing. By default this is disabled. | |
+|`Maatwebsite\Excel\Concerns\WithCalculatedFormulas`| Calculates the formulas when importing. By default this is disabled. | [Reading formula results](/4.x/imports/basics.html#reading-formula-results) |
 |`Maatwebsite\Excel\Concerns\WithEvents`| Register events to hook into the PhpSpreadsheet process. | [Events](/4.x/imports/extending.html#events) |
 |`Maatwebsite\Excel\Concerns\WithCustomCsvSettings`| Allows to run custom CSV settings for this specific importable. | [Custom CSV Settings](/4.x/imports/custom-csv-settings.html) |
 |`Maatwebsite\Excel\Concerns\WithStartRow`| Define a custom start row. | |

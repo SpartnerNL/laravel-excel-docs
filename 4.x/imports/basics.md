@@ -99,6 +99,35 @@ $array = Excel::toArray(new UsersImport, 'users.xlsx');
 $collection = Excel::toCollection(new UsersImport, 'users.xlsx');
 ```
 
+### Reading formula results
+
+For an XLSX formula cell, `Excel::toArray()` returns the formula text by
+default. Add `WithCalculatedFormulas` to your import to ask the calculation
+engine for the result.
+
+Try this with the [sample inventory workbook](https://spreadsheettoapp.ai/examples/inventory-stale-formula-cache.xlsx).
+It stores the earlier results `Reorder` and `20` in `J8` and `K8`, even though
+the current stock count (`9`) is above the reorder point (`8`). Save the file
+locally before running this example in a Laravel application:
+
+```php
+use Maatwebsite\Excel\Concerns\Import;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
+use Maatwebsite\Excel\Facades\Excel;
+
+$path = storage_path('app/inventory-stale-formula-cache.xlsx');
+
+$withFormulas = Excel::toArray(new class implements Import {}, $path);
+$withResults = Excel::toArray(new class implements Import, WithCalculatedFormulas {}, $path);
+
+// Row index 7 is worksheet row 8. Column indices 9 and 10 are J and K.
+$formulas = array_slice($withFormulas[0][7], 9, 2); // Two =IF(...) strings
+$results = array_slice($withResults[0][7], 9, 2);   // ['OK', 0]
+```
+
+For formulas that reference other worksheets, see
+[Making calculations work when referencing between sheets](./multiple-sheets.md#making-calculations-work-when-referencing-between-sheets).
+
 ## Specifying a reader type
 
 If the reader type is not detectable by the file extension, you can specify a reader type by passing it as fourth parameter.
