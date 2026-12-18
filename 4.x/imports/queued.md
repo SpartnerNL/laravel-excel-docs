@@ -95,6 +95,14 @@ class UsersImport implements ToModel, WithChunkReading, ShouldQueue, WithEvents
 }
 ```
 
+
+The `ImportFailed` event covers a whole import failing. For per-row
+validation failures in queued imports, note that failures collected with the
+`SkipsFailures` trait are not visible on the dispatching instance — see
+"Collecting failures in queued, chunked and multi-sheet imports" on the
+[validation page](/4.x/imports/validation.html#collecting-failures-in-queued-chunked-and-multi-sheet-imports)
+for the pattern that works.
+
 ## Job batching
 
 Chunked queued imports can be dispatched as a [Laravel job batch](https://laravel.com/docs/queues#job-batching) instead of a chain by implementing the `ShouldBatch` marker interface alongside `ShouldQueue` and `WithChunkReading`.
