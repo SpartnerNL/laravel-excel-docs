@@ -261,6 +261,46 @@ foreach ($import->failures() as $failure) {
 }
 ```
 
+
+### Collecting failures in queued, chunked and multi-sheet imports
+
+The `$import->failures()` pattern above works for a synchronous import, where
+the same import instance that collects the failures is the one you read them
+from afterwards.
+
+In queued or multi-sheet imports that is not the case:
+
+- **Queued chunk imports** (`ShouldQueue` + `WithChunkReading`): each chunk
+  job runs on its own unserialized copy of the import class. Failures collected
+  by the `SkipsFailures` trait are stored on that copy, so they never reach the
+  instance that dispatched the import — `$import->failures()` in your
+  controller will stay empty.
+- **Multiple sheets** (`WithMultipleSheets`): failures are collected on each
+  sheet import instance, not on the parent import.
+
+For these setups, handle each failure where it happens, inside `onFailure()`
+itself — for example by persisting the row, attribute, errors and values to
+your database or log, so the report survives the queue:
+
+```php
+public function onFailure(Failure ...$failures)
+{
+    foreach ($failures as $failure) {
+        // Persist or notify here: this runs inside the queued job,
+        // so anything stored only on $this is lost when the job ends.
+        ImportFailure::create([
+            'row' => $failure->row(),
+            'attribute' => $failure->attribute(),
+            'errors' => $failure->errors(),
+            'values' => $failure->values(),
+        ]);
+    }
+}
+```
+
+For multi-sheet imports, apply the same pattern in each sheet import class,
+or collect the failures from each sheet import instance after the import.
+
 ## Skipping empty rows
 
 Sometimes you might want to skip empty rows, for example when using the `required` validation rule. By using the `SkipsEmptyRows` concern, empty rows will get skipped during both validation **and the import**.
